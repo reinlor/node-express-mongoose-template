@@ -1,7 +1,8 @@
 import "dotenv/config";
 import app from "./app.js"
+import { normalizePort } from "./utils"
 
-const PORT = process.env.PORT || 5000
+const PORT = normalizePort(process.env.PORT)
 
 const server = app.listen(PORT, () => {
     try {
