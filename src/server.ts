@@ -1,5 +1,6 @@
 import "dotenv/config";
 import app from "./app.js"
+import { connectDB, disconnectDB } from './config/db';
 import { normalizePort, ApplicationLifecycle, logger } from "./utils"
 
 
@@ -12,11 +13,11 @@ const lifecycle = new ApplicationLifecycle({
         // }
     },
     onStartup: async () => {
-        // DB Connection
+        connectDB();
         // Redis Connection
     },
     onShutdown: async () => {
-        // DB Connection
+        disconnectDB();
         // Redis Connection
     }
 });
