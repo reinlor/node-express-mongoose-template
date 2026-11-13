@@ -1,8 +1,11 @@
 import express, { Express } from 'express';
 import cors from "cors";
 import helmet from "helmet";
+import pinoHttp from 'pino-http';
+import { logger } from './utils';
 
 const app:Express = express()
+app.use(pinoHttp({ logger }));
 app.use(helmet())
 app.use(
     cors({

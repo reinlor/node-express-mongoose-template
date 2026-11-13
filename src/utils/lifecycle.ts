@@ -1,4 +1,7 @@
 import { Server } from "node:http"
+import { logger } from "./logger";
+
+const lifecycleLogger = logger.child({ module: "ApplicationLifecycle" });
 
 interface LifecycleHooks {
     onInitialize?: () => Promise<void> | void;
@@ -24,12 +27,12 @@ export class ApplicationLifecycle {
         process.on('SIGINT', () => this.handleShutdown('SIGINT'));
 
         process.on('uncaughtException', (error) => {
-            console.error('Uncaught Exception:', error);
+            lifecycleLogger.fatal({ err: error }, 'Uncaught Exception triggered shutdown');
             this.handleShutdown('uncaughtException', 1);
         });
 
         process.on('unhandledRejection', (reason) => {
-            console.error('Unhandled Rejection at Promise:', reason);
+            lifecycleLogger.fatal({ err: reason }, 'Unhandled Rejection triggered shutdown');
             this.handleShutdown('unhandledRejection', 1);
         });
     }
@@ -40,10 +43,9 @@ export class ApplicationLifecycle {
                 await this.hooks.onStartup();
             }
             this.server = await startExpressServer();
-            console.log('Application successfully booted.');
+            lifecycleLogger.info('Application successfully booted.');
         } catch (error) {
-            const errorName = error instanceof Error ? error.name : "Failed to start" 
-            console.error('Critical failure during application boot:', errorName);
+            lifecycleLogger.fatal({ err: error }, 'Critical failure during application boot');
             process.exit(1);
         }
     }
@@ -52,26 +54,37 @@ export class ApplicationLifecycle {
         if (this.isShuttingDown) return;
         this.isShuttingDown = true;
 
-        console.log(`Shutdown sequence initiated via ${signal}.`);
+        lifecycleLogger.info(`Shutdown sequence initiated via ${signal}.`);
 
-        if (this.server) {
-            this.server.close(() => {
-                console.log('HTTP server closed.');
-            });
-        }
+        setTimeout(() => {
+            lifecycleLogger.fatal('Graceful shutdown timed out. Forcing process exit.');
+            process.exit(1);
+        }, 10000).unref();
 
-        setTimeout(async () => {
+        const executeCleanupAndExit = async () => {
             try {
                 if (this.hooks.onShutdown) {
                     await this.hooks.onShutdown();
                 }
-                console.log('Cleanup completed successfully.');
+                lifecycleLogger.info('Cleanup completed successfully.');
                 process.exit(exitCode);
             } catch (error) {
-                const errorName = error instanceof Error ? error.name : "Failed to close" 
-                console.error('Error forced during shutdown cleanup:', errorName);
+                lifecycleLogger.fatal({ err: error }, 'Error forced during shutdown cleanup');
                 process.exit(1);
             }
-        }, 1000).unref();
+        };
+
+        if (this.server) {
+            this.server.close((err) => {
+                if (err) {
+                    lifecycleLogger.error({ err }, 'Error while closing HTTP server.');
+                } else {
+                    lifecycleLogger.info('HTTP server closed.');
+                }
+                executeCleanupAndExit();
+            });
+        } else {
+            executeCleanupAndExit();
+        }
     }
 }

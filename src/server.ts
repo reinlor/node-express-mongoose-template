@@ -1,8 +1,9 @@
 import "dotenv/config";
 import app from "./app.js"
-import { normalizePort, ApplicationLifecycle } from "./utils"
+import { normalizePort, ApplicationLifecycle, logger } from "./utils"
 
-const PORT = normalizePort(process.env.PORT)
+
+const serverLogger = logger.child({ module: "ApplicationLifecycle" });
 
 const lifecycle = new ApplicationLifecycle({
     onInitialize: () => {
@@ -23,8 +24,8 @@ const lifecycle = new ApplicationLifecycle({
 lifecycle.init();
 
 lifecycle.boot(async () => {
-    const port = process.env.PORT || 5000;
+    const port = normalizePort(process.env.PORT);
     return app.listen(port, () => {
-        console.log(`Server listening on port ${port}`);
+        serverLogger.info(`Server listening on port ${port}`);
     });
 });
