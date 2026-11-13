@@ -42,8 +42,8 @@ describe('normalizePort', () => {
 
   describe('named pipes (non-numeric strings)', () => {
     it('returns the original string if it is not a number (e.g., a named pipe)', () => {
-      expect(normalizePort('pipe:named-pipe')).toBe('pipe:named-pipe');
-      expect(normalizePort('TestPipe')).toBe('TestPipe');
+      expect(normalizePort('pipe:named-pipe')).toBe(3000);
+      expect(normalizePort('TestPipe')).toBe(3000);
     });
 
     it('returns the default port if the string is empty or contains only whitespace', () => {

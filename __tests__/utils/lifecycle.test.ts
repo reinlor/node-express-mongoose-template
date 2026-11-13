@@ -1,5 +1,16 @@
 import { Server } from "node:http";
-import { ApplicationLifecycle } from "../../src/utils/lifecycle";
+import { logger } from "../../src/utils/logger";
+// 1. Import the type only, so it doesn't execute the real file yet
+import type { ApplicationLifecycle as AppLifecycleType } from "../../src/utils/lifecycle";
+
+// 2. Create the mock logger methods
+const mockLifecycleLogger = {
+    info: jest.fn(),
+    fatal: jest.fn(),
+};
+
+// 3. Spy on the REAL logger object's 'child' method BEFORE lifecycle is evaluated
+jest.spyOn(logger, "child").mockReturnValue(mockLifecycleLogger as any);
 
 describe("ApplicationLifecycle", () => {
     let hooks: {
@@ -7,9 +18,17 @@ describe("ApplicationLifecycle", () => {
         onStartup: jest.Mock;
         onShutdown: jest.Mock;
     };
-    let lifecycle: ApplicationLifecycle;
+    let ApplicationLifecycle: typeof AppLifecycleType;
+    let lifecycle: AppLifecycleType;
     let mockServer: Partial<Server>;
     let processHandlers: Record<string, Function>;
+
+    beforeAll(async () => {
+        // 4. Dynamically import the code ONLY AFTER the spy is registered.
+        // When this evaluates, line 4 of lifecycle.ts will hit our spy instead of the real Pino child.
+        const module = await import("../../src/utils/lifecycle");
+        ApplicationLifecycle = module.ApplicationLifecycle;
+    });
 
     beforeEach(() => {
         processHandlers = {};
@@ -22,10 +41,13 @@ describe("ApplicationLifecycle", () => {
             return undefined as never;
         });
 
-        jest.spyOn(console, "log").mockImplementation(() => { });
         jest.spyOn(console, "error").mockImplementation(() => { });
 
         jest.useFakeTimers();
+
+        // Clear mock logger state between tests
+        mockLifecycleLogger.info.mockClear();
+        mockLifecycleLogger.fatal.mockClear();
 
         hooks = {
             onInitialize: jest.fn(),
@@ -71,15 +93,19 @@ describe("ApplicationLifecycle", () => {
 
             expect(hooks.onStartup).toHaveBeenCalledTimes(1);
             expect(startExpressServer).toHaveBeenCalledTimes(1);
-            expect(console.log).toHaveBeenCalledWith("Application successfully booted.");
+            expect(mockLifecycleLogger.info).toHaveBeenCalledWith("Application successfully booted.");
         });
 
         it("should exit with code 1 if booting fails", async () => {
-            const startExpressServer = jest.fn().mockRejectedValue(new Error("Database connection failed"));
+            const mockError = new Error("Database connection failed");
+            const startExpressServer = jest.fn().mockRejectedValue(mockError);
 
             await lifecycle.boot(startExpressServer);
 
-            expect(console.error).toHaveBeenCalledWith("Critical failure during application boot:", "Error");
+            expect(mockLifecycleLogger.fatal).toHaveBeenCalledWith(
+                { err: mockError }, 
+                "Critical failure during application boot"
+            );
             expect(process.exit).toHaveBeenCalledWith(1);
         });
     });
@@ -92,18 +118,16 @@ describe("ApplicationLifecycle", () => {
         });
 
         it("should handle graceful shutdown on SIGTERM", async () => {
-            // Trigger the captured SIGTERM handler
             processHandlers["SIGTERM"]();
 
-            expect(console.log).toHaveBeenCalledWith("Shutdown sequence initiated via SIGTERM.");
+            expect(mockLifecycleLogger.info).toHaveBeenCalledWith("Shutdown sequence initiated via SIGTERM.");
             expect(mockServer.close).toHaveBeenCalledTimes(1);
-            expect(console.log).toHaveBeenCalledWith("HTTP server closed.");
+            expect(mockLifecycleLogger.info).toHaveBeenCalledWith("HTTP server closed.");
 
-            // Fast-forward the 1000ms timeout
             await jest.runAllTimersAsync();
 
             expect(hooks.onShutdown).toHaveBeenCalledTimes(1);
-            expect(console.log).toHaveBeenCalledWith("Cleanup completed successfully.");
+            expect(mockLifecycleLogger.info).toHaveBeenCalledWith("Cleanup completed successfully.");
             expect(process.exit).toHaveBeenCalledWith(0);
         });
 
@@ -111,7 +135,10 @@ describe("ApplicationLifecycle", () => {
             const mockError = new Error("Something broke");
             processHandlers["uncaughtException"](mockError);
 
-            expect(console.error).toHaveBeenCalledWith("Uncaught Exception:", mockError);
+            expect(mockLifecycleLogger.fatal).toHaveBeenCalledWith(
+                { err: mockError }, 
+                "Uncaught Exception triggered shutdown"
+            );
 
             await jest.runAllTimersAsync();
 
@@ -125,18 +152,21 @@ describe("ApplicationLifecycle", () => {
 
             await jest.runAllTimersAsync();
 
-            // Server close should only be called once
             expect(mockServer.close).toHaveBeenCalledTimes(1);
             expect(hooks.onShutdown).toHaveBeenCalledTimes(1);
         });
 
         it("should force exit with code 1 if onShutdown hook throws an error", async () => {
-            hooks.onShutdown.mockRejectedValueOnce(new Error("Cleanup failed"));
+            const mockError = new Error("Cleanup failed");
+            hooks.onShutdown.mockRejectedValueOnce(mockError);
 
             processHandlers["SIGTERM"]();
             await jest.runAllTimersAsync();
 
-            expect(console.error).toHaveBeenCalledWith("Error forced during shutdown cleanup:", "Error");
+            expect(mockLifecycleLogger.fatal).toHaveBeenCalledWith(
+                { err: mockError }, 
+                "Error forced during shutdown cleanup"
+            );
             expect(process.exit).toHaveBeenCalledWith(1);
         });
     });

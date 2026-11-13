@@ -18,7 +18,11 @@ describe("Logger Configuration", () => {
 
         testLogger = pino({
             level: "info",
-            redact: ["password", "token", "authorization", "cookie", "secret"],
+            redact: [
+                "password", "token", "authorization", "cookie", "secret",
+                "req.headers.authorization", "req.headers.cookie",
+                "request.headers.authorization", "request.headers.cookie"
+            ],
             serializers: {
                 err: pino.stdSerializers.err,
             }
