@@ -1,15 +1,12 @@
 import { Server } from "node:http";
 import { logger } from "../../src/utils/logger";
-// 1. Import the type only, so it doesn't execute the real file yet
 import type { ApplicationLifecycle as AppLifecycleType } from "../../src/utils/lifecycle";
 
-// 2. Create the mock logger methods
 const mockLifecycleLogger = {
     info: jest.fn(),
     fatal: jest.fn(),
 };
 
-// 3. Spy on the REAL logger object's 'child' method BEFORE lifecycle is evaluated
 jest.spyOn(logger, "child").mockReturnValue(mockLifecycleLogger as any);
 
 describe("ApplicationLifecycle", () => {
@@ -24,8 +21,6 @@ describe("ApplicationLifecycle", () => {
     let processHandlers: Record<string, Function>;
 
     beforeAll(async () => {
-        // 4. Dynamically import the code ONLY AFTER the spy is registered.
-        // When this evaluates, line 4 of lifecycle.ts will hit our spy instead of the real Pino child.
         const module = await import("../../src/utils/lifecycle");
         ApplicationLifecycle = module.ApplicationLifecycle;
     });
