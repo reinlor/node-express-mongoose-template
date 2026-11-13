@@ -1,15 +1,30 @@
 import "dotenv/config";
 import app from "./app.js"
-import { normalizePort } from "./utils"
+import { normalizePort, ApplicationLifecycle } from "./utils"
 
 const PORT = normalizePort(process.env.PORT)
 
-const server = app.listen(PORT, () => {
-    try {
-        console.log(`Server Listening running on http://localhost:${PORT}/`)
-    } catch (err: unknown) {
-        if (err instanceof Error){
-            console.log(err.name)
-        }
+const lifecycle = new ApplicationLifecycle({
+    onInitialize: () => {
+        // if (!process.env.MONGODB_URI) {
+        //     throw new Error('DATABASE_URL is missing!');
+        // }
+    },
+    onStartup: async () => {
+        // DB Connection
+        // Redis Connection
+    },
+    onShutdown: async () => {
+        // DB Connection
+        // Redis Connection
     }
-})
+});
+
+lifecycle.init();
+
+lifecycle.boot(async () => {
+    const port = process.env.PORT || 5000;
+    return app.listen(port, () => {
+        console.log(`Server listening on port ${port}`);
+    });
+});
