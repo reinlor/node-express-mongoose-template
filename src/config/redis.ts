@@ -12,12 +12,26 @@ export const redisClient = createClient({
 redisClient.on('connect', () => redisLogger.info('Redis client connecting...'));
 redisClient.on('ready', () => redisLogger.info('Redis client connected and ready to use!'));
 redisClient.on('error', (error) => redisLogger.fatal({ err: sanitizedError(error) }, 'Redis Client Error:'));
+redisClient.on('end', () => redisLogger.warn('Redis connection has closed'));
+redisClient.on('reconnecting', () => redisLogger.warn('Redis connection lost. Attempting to reconnect...') )
 
-export const connectRedis = async () => {
+export const connectRedis = async (): Promise<void> => {
     try {
         await redisClient.connect();
     } catch (error) {
         redisLogger.fatal({ err: sanitizedError(error) }, 'Failed to initialize Redis connection');
-        throw error; 
+        throw error;
+    }
+}
+
+export const disconnectRedis = async (): Promise<void> => {
+    try {
+        await redisClient.quit();
+    } catch (error) {
+        redisLogger.fatal(
+            { err: sanitizedError(error) },
+            'Failed to gracefully close Redis connection'
+        );
+        throw error;
     }
 }
