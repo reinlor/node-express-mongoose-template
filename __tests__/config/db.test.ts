@@ -40,7 +40,7 @@ const mockSanitizedError = jest.fn((error: unknown) => ({
     message: '[sanitized]',
 }));
 
-jest.unstable_mockModule('../../src/utils', () => ({
+jest.unstable_mockModule('../../src/shared/utils', () => ({
     logger: mockLogger,
     sanitizedError: mockSanitizedError,
 }));

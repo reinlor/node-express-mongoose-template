@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
-import { sanitizedError } from '../../src/utils/errorHandling';
+import { sanitizedError } from '../../../src/shared/utils/errorHandling';
 
 describe('sanitizedError', () => {
     describe('when given an Error instance', () => {

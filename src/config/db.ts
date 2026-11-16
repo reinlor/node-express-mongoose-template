@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import { logger, sanitizedError } from '../utils';
+import { logger, sanitizedError } from '../shared/utils';
 
 interface CachedConnection {
     conn: typeof mongoose | null;

@@ -1,4 +1,4 @@
-import { normalizePort } from "../../src/utils/port"
+import { normalizePort } from "../../../src/shared/utils/port"
 
 describe('normalizePort', () => {
   describe('undefined values', () => {

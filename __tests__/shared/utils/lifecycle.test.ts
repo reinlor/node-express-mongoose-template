@@ -1,6 +1,6 @@
 import { Server } from "node:http";
-import { logger } from "../../src/utils/logger";
-import type { ApplicationLifecycle as AppLifecycleType } from "../../src/utils/lifecycle";
+import { logger } from "../../../src/shared/utils/logger";
+import type { ApplicationLifecycle as AppLifecycleType } from "../../../src/shared/utils/lifecycle";
 
 const mockLifecycleLogger = {
     info: jest.fn(),
@@ -21,7 +21,7 @@ describe("ApplicationLifecycle", () => {
     let processHandlers: Record<string, Function>;
 
     beforeAll(async () => {
-        const module = await import("../../src/utils/lifecycle");
+        const module = await import("../../../src/shared/utils/lifecycle");
         ApplicationLifecycle = module.ApplicationLifecycle;
     });
 

@@ -1,7 +1,7 @@
 import "dotenv/config";
 import app from "./app.js"
 import { connectDB, disconnectDB } from './config/db';
-import { normalizePort, ApplicationLifecycle, logger } from "./utils"
+import { normalizePort, ApplicationLifecycle, logger } from "./shared/utils/index.js"
 
 
 const serverLogger = logger.child({ module: "ApplicationLifecycle" });
