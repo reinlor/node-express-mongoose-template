@@ -4,7 +4,7 @@ import { connectDB, disconnectDB } from './config/db';
 import { normalizePort, ApplicationLifecycle, logger } from "./shared/utils/index.js"
 
 
-const serverLogger = logger.child({ module: "ApplicationLifecycle" });
+const serverLogger = logger.child({ module: "Server" });
 
 const lifecycle = new ApplicationLifecycle({
     onInitialize: () => {

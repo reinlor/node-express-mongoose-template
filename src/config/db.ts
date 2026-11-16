@@ -21,7 +21,7 @@ const cached: CachedConnection = globalThis.mongooseCache ?? {
 cached.disconnectPromise ??= null;
 globalThis.mongooseCache = cached;
 
-const dbLogger = logger.child({ module: 'MongoDB' });
+const dbLogger = logger.child({ module: 'Database' });
 
 const MONGODB_URI_ERROR =
     'Please define the MONGODB_URI environment variable inside your environment configuration.';

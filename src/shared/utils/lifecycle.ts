@@ -1,7 +1,7 @@
 import { Server } from "node:http"
 import { logger } from "./logger";
 
-const lifecycleLogger = logger.child({ module: "ApplicationLifecycle" });
+const lifecycleLogger = logger.child({ module: "Server" });
 
 interface LifecycleHooks {
     onInitialize?: () => Promise<void> | void;
