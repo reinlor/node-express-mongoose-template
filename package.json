@@ -6,7 +6,7 @@
   "scripts": {
     "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
     "dev": "tsx watch src/server.ts | pino-pretty",
-    "build": "tsup src/server.ts --format cjs"
+    "build": "tsup src/server.ts --format esm --platform node --target esnext --clean"
   },
   "keywords": [],
   "author": "Rehneil Lor",
@@ -27,7 +27,8 @@
     "helmet": "^8.3.0",
     "mongoose": "^9.12.1",
     "pino": "^10.4.0",
-    "pino-http": "^11.0.0"
+    "pino-http": "^11.0.0",
+    "redis": "^6.3.1"
   },
   "devDependencies": {
     "@jest/globals": "^30.5.2",
