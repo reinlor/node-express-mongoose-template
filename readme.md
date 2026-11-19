@@ -1,10 +1,18 @@
 # Node Express Mongoose Template
-This is a ready to use Express + Mongoose production ready template.
 
-### Development Tools
-- Node & Express
-- Typescript
-- Mongoose
-- Pino
-- pnpm (primary package manager)
-- jest & supertest
+A production-ready, TypeScript-based REST API boilerplate built with Node.js, Express, and Mongoose. Designed with clean architecture, structured logging, and automated testing out of the box.
+
+## Tech Stack
+
+- **Runtime & Framework:** [Node.js](https://nodejs.org/) & [Express](https://expressjs.com/)
+- **Language:** [TypeScript](https://www.typescriptlang.org/)
+- **Database & ODM:** [MongoDB](https://www.mongodb.com/) & [Mongoose](https://mongoosejs.com/)
+- **Logging:** [Pino](https://getpino.io/) (fast, low-overhead JSON logging)
+- **Package Manager:** [pnpm](https://pnpm.io/)
+- **Testing:** [Jest](https://jestjs.io/) & [Supertest](https://github.com/ladjs/supertest)
+
+## Prerequisites
+
+- **Node.js:** v18.x or higher
+- **pnpm:** v8.x or higher (`npm install -g pnpm`)
+- **MongoDB:** Local instance or a cloud connection string (e.g., MongoDB Atlas)
