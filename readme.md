@@ -9,6 +9,7 @@ A production-ready, TypeScript-based REST API boilerplate built with Node.js, Ex
 - **Database & ODM:** [MongoDB](https://www.mongodb.com/) & [Mongoose](https://mongoosejs.com/)
 - **Logging:** [Pino](https://getpino.io/) (fast, low-overhead JSON logging)
 - **Package Manager:** [pnpm](https://pnpm.io/)
+- **Validation** [Zod](https://zod.dev/)
 - **Testing:** [Jest](https://jestjs.io/) & [Supertest](https://github.com/ladjs/supertest)
 
 ## Prerequisites
