@@ -2,10 +2,10 @@ import cors, { type CorsOptions } from "cors";
 import type { RequestHandler } from "express";
 import { env } from "./env";
 
-const allowedOrigins = [
+const allowedOrigins: string[] = [
     "http://localhost:5173",
     "http://localhost:3000",
-    env.CLIENT_URL
+    ...env.CLIENT_URL
 ]
 
 function createCorsMiddleware(allowedOrigins: string[]): RequestHandler {
@@ -31,4 +31,4 @@ function createCorsMiddleware(allowedOrigins: string[]): RequestHandler {
 }
 
 
-export const corsConfig: RequestHandler = createCorsMiddleware([]);
+export const corsConfig: RequestHandler = createCorsMiddleware(allowedOrigins);
