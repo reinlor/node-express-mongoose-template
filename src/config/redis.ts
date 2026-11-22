@@ -1,4 +1,5 @@
 import { createClient } from "redis";
+import { env } from './env';
 import { logger, sanitizedError } from "../shared/utils";
 
 const redisLogger = logger.child({ module: "Redis" });
@@ -10,10 +11,10 @@ const PING_TIMEOUT_MS = 2_000;
 const QUIT_TIMEOUT_MS = 5_000;
 
 const resolveRedisUrl = (): string => {
-    const url = process.env.REDIS_URL;
+    const url = env.REDIS_URL;
 
     if (!url) {
-        if (process.env.NODE_ENV === "production") {
+        if (env.NODE_ENV === "production") {
             throw new Error("REDIS_URL must be set in production");
         }
         return "redis://localhost:6379";

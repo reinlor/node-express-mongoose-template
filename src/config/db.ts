@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { env } from './env';
 import { logger, sanitizedError } from '../shared/utils';
 
 interface CachedConnection {
@@ -27,7 +28,7 @@ const MONGODB_URI_ERROR =
     'Please define the MONGODB_URI environment variable inside your environment configuration.';
 
 export async function connectDB(): Promise<typeof mongoose> {
-    const mongoUri = process.env.MONGODB_URI?.trim();
+    const mongoUri = env.MONGODB_URI?.trim();
 
     if (!mongoUri) {
         throw new Error(MONGODB_URI_ERROR);
@@ -67,7 +68,7 @@ export async function connectDB(): Promise<typeof mongoose> {
         maxPoolSize: 10,
         serverSelectionTimeoutMS: 30_000,
         socketTimeoutMS: 0,
-        autoIndex: process.env.NODE_ENV !== 'production',
+        autoIndex: env.NODE_ENV !== 'production',
     };
 
     let connectionPromise: Promise<typeof mongoose>;
