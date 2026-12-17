@@ -1,14 +1,9 @@
 import type { Request, Response, NextFunction } from "express";
 import { redisClient } from "@/config/redis.js";
 import { logger, sanitizedError } from "@/shared/utils/index.js";
+import { CacheOptions } from "../types/cacheOptions";
 
 const cacheLogger = logger.child({ module: "Cache" });
-
-interface CacheOptions {
-    prefix: string;
-    ttlSeconds: number;
-    keyGenerator?: (req: Request) => string;
-}
 
 export const cacheResponse = ({
     prefix,
