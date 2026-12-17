@@ -1,4 +1,6 @@
-export interface TodoList {
+export interface TodoInput {
     title: string,
     description: string
 }
+
+export type TodoList = TodoInput[]

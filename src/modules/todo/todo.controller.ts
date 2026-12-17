@@ -18,3 +18,13 @@ export const createTodo = async (req: Request, res: Response, next: NextFunction
         next(error)
     }
 }
+
+export const getAllTodo = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+        const todoLists = await service.getAllTodo();
+
+        res.status(200).json(todoLists)
+    } catch (error) {
+        next(error)
+    }
+}
