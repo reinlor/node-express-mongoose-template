@@ -1,6 +1,5 @@
 import argon2 from "argon2";
-import mongoose from "mongoose";
-import { User } from "./auth.types";
+import { User, PasswordCompare } from "./auth.types";
 import { Auth } from "./auth.model";
 
 // hash password
@@ -13,6 +12,16 @@ export const hashPassword = async (
         timeCost: 2,
         parallelism: 1,
     });
+}
+
+// verify password
+export const verifyPassword = async (pd: PasswordCompare) => {
+    if (!pd.plainPassword || !pd.hashedPassword) return false;
+    try {
+        return await argon2.verify(pd.hashedPassword, pd.plainPassword);
+    } catch {
+        return false;
+    }
 }
 
 // account creation service
@@ -38,4 +47,32 @@ export const createUser = async (input: User) => {
         email: newUser.email,
         createdAt: newUser.createdAt
     };
+}
+
+// account login service
+export const loginUser = async (input: User) => {
+
+    const normalizedEmail = input.email.trim().toLowerCase();
+    const user = await Auth.findOne({ email: normalizedEmail }).select("+password");
+    if (!user) {
+        // TODO: Custom errors will create later hehe 😏
+        console.log("user not found")
+        return
+    }
+
+    const verifyUser = await verifyPassword({
+        plainPassword: input.password,
+        hashedPassword: user.password
+    })
+
+    if (!verifyUser) {
+        // TODO: Custom errors will create later hehe 😏
+        console.log(input.password, " ", user.password)
+        return
+    }
+
+    return {
+        id: user._id,
+        email: user.email
+    }
 }

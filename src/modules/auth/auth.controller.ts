@@ -31,3 +31,29 @@ export const createAccount = async (req: Request, res: Response, next: NextFunct
         next(error)
     }
 }
+
+export const loginAccount = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+        const validation = authSchema.safeParse(req.body);
+
+        if (!validation.success) {
+            res.status(400).json({
+                message: 'Validation failed',
+                errors: validation.error.issues.map((issue) => ({
+                    field: issue.path.join('.'),
+                    message: issue.message,
+                }))
+            });
+            return;
+        }
+        const { email, password } = validation.data;
+        const user = await service.loginUser({ email, password })
+
+        return res.status(200).json({
+            success: true,
+            data: user
+        })
+    } catch (error) {
+        next(error)
+    }
+}
