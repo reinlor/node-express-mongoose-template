@@ -69,10 +69,23 @@ export const createUser = async (input: User) => {
         throw new AppError("User already exists", 400)
     }
 
-    const newUser = await Auth.create({
-        email: input.email,
-        password: input.password
-    })
+    let newUser;
+    try {
+        newUser = await Auth.create({
+            email: input.email,
+            password: input.password
+        });
+    } catch (error) {
+        if (
+            typeof error === "object" &&
+            error !== null &&
+            "code" in error &&
+            error.code === 11000
+        ) {
+            throw new AppError("Email already exists", 409);
+        }
+        throw error;
+    }
 
     return {
         id: newUser._id,

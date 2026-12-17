@@ -84,6 +84,28 @@ describe('auth service', () => {
         expect(mockAuth.create).not.toHaveBeenCalled();
     });
 
+    it('maps MongoDB duplicate-key errors during creation to a 409 AppError', async () => {
+        mockAuth.create.mockRejectedValue({ code: 11000 });
+
+        await expect(service.createUser({
+            email: 'person@example.com',
+            password: 'Password123',
+        })).rejects.toMatchObject({
+            message: 'Email already exists',
+            statusCode: 409,
+        });
+    });
+
+    it('rethrows other database errors during account creation', async () => {
+        const dbError = new Error('Connection lost');
+        mockAuth.create.mockRejectedValue(dbError);
+
+        await expect(service.createUser({
+            email: 'person@example.com',
+            password: 'Password123',
+        })).rejects.toBe(dbError);
+    });
+
     it('rejects login when the account does not exist with a generic credentials error', async () => {
         mockAuth.findOne.mockReturnValue({
             select: jest.fn<() => Promise<unknown>>().mockResolvedValue(null),
