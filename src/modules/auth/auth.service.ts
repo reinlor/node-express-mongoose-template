@@ -1,6 +1,9 @@
 import argon2 from "argon2";
 import { User, PasswordCompare } from "./auth.types";
 import { Auth } from "./auth.model";
+import { env } from "@/config/env";
+import { Types } from "mongoose";
+import jwt from "jsonwebtoken"
 
 // hash password
 export const hashPassword = async (
@@ -12,6 +15,11 @@ export const hashPassword = async (
         timeCost: 2,
         parallelism: 1,
     });
+}
+
+// token generation
+export const generateToken = (id: Types.ObjectId | string): string => {
+    return jwt.sign({ id }, env.JWT_SECRET, { expiresIn: '7d' });
 }
 
 // verify password

@@ -23,6 +23,8 @@ const envSchema = z
       .max(65535, "PORT must be <= 65535")
       .default(3000),
 
+    JWT_SECRET: z.string().min(32, "JWT_SECRET must be at least 32 characters"),
+
     CLIENT_URL: z
       .string({ error: "CLIENT_URL is required" })
       .min(1, "CLIENT_URL cannot be empty")
@@ -58,7 +60,6 @@ const envSchema = z
   })
   .superRefine((data, ctx) => {
     if (data.NODE_ENV === "production") {
-      // Enforce HTTPS on all client origins in production
       for (const origin of data.CLIENT_URL) {
         if (!origin.startsWith("https://")) {
           ctx.addIssue({
@@ -69,8 +70,6 @@ const envSchema = z
         }
       }
 
-      // Enforce TLS (rediss://) for Redis in production unless using internal private networking
-      // Remove this block if your Redis runs inside an isolated VPC/Docker network
       if (data.REDIS_URL.startsWith("redis://") && !data.REDIS_URL.includes(".internal")) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,

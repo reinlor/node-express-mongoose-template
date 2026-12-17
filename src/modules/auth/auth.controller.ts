@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from "express";
 import { authSchema } from "./auth.schema";
 import * as service from "./auth.service"
+import { env } from "@/config/env";
 
 export const createAccount = async (req: Request, res: Response, next: NextFunction) => {
     try {
@@ -46,8 +47,19 @@ export const loginAccount = async (req: Request, res: Response, next: NextFuncti
             });
             return;
         }
+
         const { email, password } = validation.data;
         const user = await service.loginUser({ email, password })
+        if (!user) return;
+        const token = service.generateToken(user.id)
+
+        res.cookie('token', token, {
+            httpOnly: true,
+            secure: env.isProduction,
+            sameSite: env.isProduction ? 'none' : 'lax',
+            partitioned: true,
+            maxAge: 7 * 24 * 60 * 60 * 1000
+        });
 
         return res.status(200).json({
             success: true,
