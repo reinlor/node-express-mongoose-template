@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction, ErrorRequestHandler } from 'express';
 import { logger, sanitizedError } from '@/shared/utils/index.js';
 import { ApiErrorResponse, ErrorCode } from '@/shared/types/apiResponse';
+import { env } from '@/config/env';
 
 const errLog = logger.child({ module: 'Error' });
 
@@ -54,7 +55,7 @@ export const errorHandler: ErrorRequestHandler = (
         ? err.code
         : STATUS_TO_ERROR_CODE[statusCode] ?? 'INTERNAL_ERROR';
     const message =
-        isAppError || process.env.NODE_ENV !== 'production'
+        isAppError || env.NODE_ENV !== 'production'
             ? err.message
             : 'Internal Server Error';
 
