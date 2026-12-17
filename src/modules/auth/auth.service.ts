@@ -4,6 +4,7 @@ import { Auth } from "./auth.model";
 import { env } from "@/config/env";
 import { Types } from "mongoose";
 import jwt, { JwtPayload } from "jsonwebtoken"
+import { AppError } from "@/shared/middleware/errorHandler";
 
 // hash password
 export const hashPassword = async (
@@ -45,8 +46,7 @@ export const createUser = async (input: User) => {
     const normalizedEmail = input.email.trim().toLowerCase();
     const userExists = await Auth.exists({ email: normalizedEmail });
     if (userExists) {
-        // TODO: Custom errors will create later hehe 😏
-        return
+        throw new AppError("User already exists", 400)
     }
 
     const newUser = await Auth.create({
@@ -71,9 +71,7 @@ export const loginUser = async (input: User) => {
     const normalizedEmail = input.email.trim().toLowerCase();
     const user = await Auth.findOne({ email: normalizedEmail }).select("+password");
     if (!user) {
-        // TODO: Custom errors will create later hehe 😏
-        console.log("user not found")
-        return
+        throw new AppError("Invalid user credential", 400)
     }
 
     const verifyUser = await verifyPassword({
@@ -82,9 +80,7 @@ export const loginUser = async (input: User) => {
     })
 
     if (!verifyUser) {
-        // TODO: Custom errors will create later hehe 😏
-        console.log(input.password, " ", user.password)
-        return
+        throw new AppError("Invalid user credential", 400)
     }
 
     return {
@@ -96,7 +92,7 @@ export const loginUser = async (input: User) => {
 // find my account service
 export const findMyself = async (id: string) => {
     const user = await Auth.findById(id).select('_id email').lean();
-    if (!user) return
+    if (!user) throw new AppError("User can't be fetched", 400)
 
     return user
 }

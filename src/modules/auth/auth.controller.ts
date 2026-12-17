@@ -2,20 +2,14 @@ import { Request, Response, NextFunction } from "express";
 import { authSchema } from "./auth.schema";
 import * as service from "./auth.service"
 import { env } from "@/config/env";
+import { AppError } from "@/shared/middleware/errorHandler";
 
 export const createAccount = async (req: Request, res: Response, next: NextFunction) => {
     try {
         const validation = authSchema.safeParse(req.body);
 
         if (!validation.success) {
-            res.status(400).json({
-                message: 'Validation failed',
-                errors: validation.error.issues.map((issue) => ({
-                    field: issue.path.join('.'),
-                    message: issue.message,
-                }))
-            });
-            return;
+            throw new AppError("Validation Failed", 400)
         }
         const { email, password } = validation.data;
 
@@ -38,14 +32,7 @@ export const loginAccount = async (req: Request, res: Response, next: NextFuncti
         const validation = authSchema.safeParse(req.body);
 
         if (!validation.success) {
-            res.status(400).json({
-                message: 'Validation failed',
-                errors: validation.error.issues.map((issue) => ({
-                    field: issue.path.join('.'),
-                    message: issue.message,
-                }))
-            });
-            return;
+            throw new AppError("Validation Failed", 400);
         }
 
         const { email, password } = validation.data;
@@ -73,11 +60,7 @@ export const loginAccount = async (req: Request, res: Response, next: NextFuncti
 export const getMe = async (req: Request, res: Response, next: NextFunction) => {
     try {
         if (!req.user) {
-            return res.status(404).json({
-                status: 'error',
-                statusCode: 404,
-                message: "user not found"
-            })
+            throw new AppError("User not found", 404)
         }
         const id = req.user.id;
         const user = await service.findMyself(id)

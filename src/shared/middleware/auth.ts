@@ -1,14 +1,14 @@
 import jwt, { VerifyErrors, JwtPayload } from "jsonwebtoken";
 import { env } from "@/config/env.js";
 import { Request, Response, NextFunction } from "express";
-import { sanitizedError } from "@/shared/utils/index.js";
+import { AppError } from "./errorHandler";
 
 const JWT_SECRET = env.JWT_SECRET;
 
 const authentication = (req: Request, res: Response, next: NextFunction) => {
     const token = req.cookies?.token;
     if (!token) {
-        return res.status(401).json({ message: "Token not found" });
+        throw new AppError("Token not found", 401)
     }
 
     jwt.verify(
@@ -17,9 +17,9 @@ const authentication = (req: Request, res: Response, next: NextFunction) => {
         (err: VerifyErrors | null, user: string | JwtPayload | undefined) => {
             if (err) {
                 if (err.name === "TokenExpiredError") {
-                    return res.status(403).json({ message: "Token is Expired" });
+                    throw new AppError("Token expired", 403)
                 }
-                return res.status(403).json({ message: "Invalid Token", error: sanitizedError(err.message) });
+                throw new AppError("Invalid Token", 403)
             }
 
             req.user = user as UserPayload;
