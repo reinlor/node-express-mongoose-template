@@ -20,4 +20,4 @@ const todoSchema = new Schema<ITodo>({
     }
 }, { timestamps: true })
 
-export const Auth = model<ITodo>('Todo', todoSchema);
+export const Todo = model<ITodo>('Todo', todoSchema);

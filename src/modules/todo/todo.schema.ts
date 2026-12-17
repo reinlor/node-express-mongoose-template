@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-const todoSchema = z.object({
+export const todoSchema = z.object({
     title: z
         .string()
         .min(3, "Title must atleast 3 words minimum")
