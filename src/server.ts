@@ -30,7 +30,7 @@ const lifecycle = new ApplicationLifecycle({
 lifecycle.init();
 
 lifecycle.boot(async () => {
-    const port = normalizePort(env.PORT);
+    const port = env.PORT;
     return app.listen(port, () => {
         serverLogger.info(`Server listening on port ${port}`);
     });
