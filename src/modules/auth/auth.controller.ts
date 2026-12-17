@@ -80,3 +80,16 @@ export const getMe = async (req: Request, res: Response, next: NextFunction) => 
         next(error)
     }
 }
+
+export const logoutUser = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+        res.cookie('token', '', {
+            httpOnly: true,
+            expires: new Date(0)
+        });
+
+        res.status(200).json({ "success": true });
+    } catch (error) {
+        next(error)
+    }
+}
