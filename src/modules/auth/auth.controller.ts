@@ -65,7 +65,7 @@ export const loginAccount = async (req: Request, res: Response, next: NextFuncti
 export const getMe = async (req: Request, res: Response, next: NextFunction) => {
     try {
         if (!req.user) {
-            throw new AppError("User not found", 404)
+            throw new AppError("Token not found", 401)
         }
         const id = req.user.id;
         const user = await service.findMyself(id)

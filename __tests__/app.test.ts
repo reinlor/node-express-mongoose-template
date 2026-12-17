@@ -68,4 +68,17 @@ describe('app HTTP contracts', () => {
             },
         });
     });
+
+    it('requires authentication on the current-account route', async () => {
+        const response = await request(app).get('/api/auth/me');
+
+        expect(response.status).toBe(401);
+        expect(response.body).toEqual({
+            success: false,
+            error: {
+                code: 'UNAUTHORIZED',
+                message: 'Token not found',
+            },
+        });
+    });
 });

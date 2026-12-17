@@ -34,7 +34,18 @@ export const cacheResponse = ({
         const originalJson = res.json.bind(res);
 
         res.json = (body: unknown): Response => {
-            if (res.statusCode >= 200 && res.statusCode < 300 && redisClient.isReady) {
+            const isErrorPayload =
+                typeof body === "object" &&
+                body !== null &&
+                "success" in body &&
+                body.success === false;
+
+            if (
+                res.statusCode >= 200 &&
+                res.statusCode < 300 &&
+                !isErrorPayload &&
+                redisClient.isReady
+            ) {
                 redisClient
                     .set(cacheKey, JSON.stringify(body), { EX: ttlSeconds })
                     .catch((error) => {

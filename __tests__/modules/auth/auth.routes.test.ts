@@ -26,9 +26,10 @@ jest.unstable_mockModule('@/shared/middleware/rateLimit', () => ({
     authRateLimiter: passThrough,
 }));
 
-const [{ default: authRoutes }, { errorHandler }] = await Promise.all([
+const [{ default: authRoutes }, { errorHandler }, { getMe }] = await Promise.all([
     import('../../../src/modules/auth/auth.routes'),
     import('../../../src/shared/middleware/errorHandler'),
+    import('../../../src/modules/auth/auth.controller'),
 ]);
 
 const app = express();
@@ -36,6 +37,10 @@ app.use(express.json());
 app.use(cookieParser());
 app.use('/auth', authRoutes);
 app.use(errorHandler);
+
+const getMeWithoutAuthenticationApp = express();
+getMeWithoutAuthenticationApp.get('/me', getMe);
+getMeWithoutAuthenticationApp.use(errorHandler);
 
 describe('auth routes', () => {
     beforeEach(() => {
@@ -114,21 +119,32 @@ describe('auth routes', () => {
     });
 
     it('formats authentication service errors using the API envelope', async () => {
-        mockLoginUser.mockRejectedValue(new AppError('Invalid user credential', 400));
+        mockLoginUser.mockRejectedValue(new AppError('Invalid email or password', 401));
 
         const response = await request(app)
             .post('/auth/login')
             .send({ email: 'person@example.com', password: 'Password123' });
 
-        expect(response.status).toBe(400);
+        expect(response.status).toBe(401);
         expect(response.body).toEqual({
             success: false,
-            error: { code: 'BAD_REQUEST', message: 'Invalid user credential' },
+            error: { code: 'UNAUTHORIZED', message: 'Invalid email or password' },
         });
     });
 
     it('requires a valid auth cookie for the current-account route', async () => {
         const response = await request(app).get('/auth/me');
+
+        expect(response.status).toBe(401);
+        expect(response.body.error).toMatchObject({
+            code: 'UNAUTHORIZED',
+            message: 'Token not found',
+        });
+        expect(mockFindMyself).not.toHaveBeenCalled();
+    });
+
+    it('returns unauthorized when getMe is called without an authenticated user', async () => {
+        const response = await request(getMeWithoutAuthenticationApp).get('/me');
 
         expect(response.status).toBe(401);
         expect(response.body.error).toMatchObject({

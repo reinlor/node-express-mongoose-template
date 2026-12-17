@@ -86,6 +86,23 @@ describe('cache middleware', () => {
         );
     });
 
+    it.each([
+        [400, { success: false, error: 'bad request' }],
+        [500, { success: false, error: 'server error' }],
+        [200, { success: false, error: 'application error' }],
+    ])('does not cache error responses with status %i', async (statusCode, body) => {
+        const app = express();
+        app.get('/items', cacheResponse({ prefix: 'items', ttlSeconds: 60 }), (_req, res) => {
+            res.status(statusCode).json(body);
+        });
+
+        const response = await request(app).get('/items');
+
+        expect(response.status).toBe(statusCode);
+        expect(response.body).toEqual(body);
+        expect(mockRedisClient.set).not.toHaveBeenCalled();
+    });
+
     it('passes through when Redis is not ready', async () => {
         mockRedisClient.isReady = false;
         const app = express();

@@ -84,7 +84,7 @@ describe('auth service', () => {
         expect(mockAuth.create).not.toHaveBeenCalled();
     });
 
-    it('rejects login when the account does not exist', async () => {
+    it('rejects login when the account does not exist with a generic credentials error', async () => {
         mockAuth.findOne.mockReturnValue({
             select: jest.fn<() => Promise<unknown>>().mockResolvedValue(null),
         });
@@ -93,8 +93,8 @@ describe('auth service', () => {
             email: 'person@example.com',
             password: 'Password123',
         })).rejects.toMatchObject({
-            message: 'Invalid user credential',
-            statusCode: 400,
+            message: 'Invalid email or password',
+            statusCode: 401,
         });
     });
 
@@ -133,8 +133,8 @@ describe('auth service', () => {
             email: 'person@example.com',
             password: 'WrongPassword1',
         })).rejects.toMatchObject({
-            message: 'Invalid user credential',
-            statusCode: 400,
+            message: 'Invalid email or password',
+            statusCode: 401,
         });
     });
 

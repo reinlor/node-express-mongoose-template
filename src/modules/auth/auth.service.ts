@@ -86,7 +86,7 @@ export const loginUser = async (input: User) => {
     const normalizedEmail = input.email.trim().toLowerCase();
     const user = await Auth.findOne({ email: normalizedEmail }).select("+password");
     if (!user) {
-        throw new AppError("Invalid user credential", 400)
+        throw new AppError("Invalid email or password", 401)
     }
 
     const verifyUser = await verifyPassword({
@@ -95,7 +95,7 @@ export const loginUser = async (input: User) => {
     })
 
     if (!verifyUser) {
-        throw new AppError("Invalid user credential", 400)
+        throw new AppError("Invalid email or password", 401)
     }
 
     return {
