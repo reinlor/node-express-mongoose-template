@@ -3,7 +3,7 @@ import { User, PasswordCompare } from "./auth.types";
 import { Auth } from "./auth.model";
 import { env } from "@/config/env";
 import { Types } from "mongoose";
-import jwt from "jsonwebtoken"
+import jwt, { JwtPayload } from "jsonwebtoken"
 
 // hash password
 export const hashPassword = async (
@@ -20,6 +20,14 @@ export const hashPassword = async (
 // token generation
 export const generateToken = (id: Types.ObjectId | string): string => {
     return jwt.sign({ id }, env.JWT_SECRET, { expiresIn: '7d' });
+}
+
+// verify token
+export const verifyToken = (token: string): string => {
+    const validUser = jwt.verify(token, env.JWT_SECRET) as JwtPayload
+    if (!validUser) throw new Error("Invalid Token")
+
+    return validUser.id;
 }
 
 // verify password
@@ -83,4 +91,12 @@ export const loginUser = async (input: User) => {
         id: user._id,
         email: user.email
     }
+}
+
+// find my account service
+export const findMyself = async (id: string) => {
+    const user = await Auth.findById(id).select('_id email').lean();
+    if (!user) return
+
+    return user
 }

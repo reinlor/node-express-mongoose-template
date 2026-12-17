@@ -69,3 +69,24 @@ export const loginAccount = async (req: Request, res: Response, next: NextFuncti
         next(error)
     }
 }
+
+export const getMe = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+        if (!req.user) {
+            return res.status(404).json({
+                status: 'error',
+                statusCode: 404,
+                message: "user not found"
+            })
+        }
+        const id = req.user.id;
+        const user = await service.findMyself(id)
+
+        return res.status(200).json({
+            success: true,
+            data: user
+        })
+    } catch (error) {
+        next(error)
+    }
+}
