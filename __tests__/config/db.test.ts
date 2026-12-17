@@ -28,6 +28,17 @@ jest.unstable_mockModule('mongoose', () => ({
     default: mockMongoose,
 }));
 
+jest.unstable_mockModule('../../src/config/env', () => ({
+    env: {
+        get MONGODB_URI() {
+            return process.env.MONGODB_URI;
+        },
+        get NODE_ENV() {
+            return process.env.NODE_ENV;
+        },
+    },
+}));
+
 const mockLogger = {
     child: jest.fn(() => mockLogger),
     info: jest.fn(),

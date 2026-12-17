@@ -41,6 +41,17 @@ jest.unstable_mockModule('redis', () => ({
     createClient: (...args: unknown[]) => mockCreateClient(...args),
 }));
 
+jest.unstable_mockModule('../../src/config/env', () => ({
+    env: {
+        get NODE_ENV() {
+            return process.env.NODE_ENV;
+        },
+        get REDIS_URL() {
+            return process.env.REDIS_URL;
+        },
+    },
+}));
+
 jest.unstable_mockModule('../../src/shared/utils', () => ({
     logger: mockLogger,
     sanitizedError: () => ({ sanitized: true }),
