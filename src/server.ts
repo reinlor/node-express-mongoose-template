@@ -2,7 +2,7 @@ import { env } from "./config/env"
 import app from "./app.js"
 import { connectDB, disconnectDB } from './config/db';
 import { connectRedis, disconnectRedis } from "./config/redis"
-import { normalizePort, ApplicationLifecycle, logger } from "./shared/utils/index.js"
+import { ApplicationLifecycle, logger } from "./shared/utils/index.js"
 
 
 const serverLogger = logger.child({ module: "Server" });
