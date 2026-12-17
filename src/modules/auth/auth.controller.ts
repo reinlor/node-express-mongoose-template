@@ -1,6 +1,6 @@
 import { Request, Response, NextFunction } from "express";
-import { Auth } from "./auth.model";
 import { authSchema } from "./auth.schema";
+import * as service from "./auth.service"
 
 export const createAccount = async (req: Request, res: Response, next: NextFunction) => {
     try {
@@ -16,25 +16,15 @@ export const createAccount = async (req: Request, res: Response, next: NextFunct
             });
             return;
         }
-
         const { email, password } = validation.data;
 
-        const existingAccount = await Auth.findOne({ email });
-        if (existingAccount) {
-            res.status(409).json({
-                message: "User already exists!"
-            })
-        }
+        const newUser = await service.createUser({ email, password })
 
-        const newUser = await Auth.create({
-            email,
-            password
-        })
         return res.status(201).json({
             success: true,
             data: {
-                email: newUser.email,
-                createdAt: newUser.createdAt,
+                email: newUser?.email,
+                createdAt: newUser?.createdAt,
             }
         })
     } catch (error) {
