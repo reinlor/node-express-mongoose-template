@@ -54,10 +54,6 @@ export const createUser = async (input: User) => {
         password: input.password
     })
 
-    if (!newUser) {
-        return
-    }
-
     return {
         id: newUser._id,
         email: newUser.email,
@@ -67,7 +63,6 @@ export const createUser = async (input: User) => {
 
 // account login service
 export const loginUser = async (input: User) => {
-
     const normalizedEmail = input.email.trim().toLowerCase();
     const user = await Auth.findOne({ email: normalizedEmail }).select("+password");
     if (!user) {
@@ -94,5 +89,8 @@ export const findMyself = async (id: string) => {
     const user = await Auth.findById(id).select('_id email').lean();
     if (!user) throw new AppError("User can't be fetched", 400)
 
-    return user
+    return {
+        id: user._id,
+        email: user.email
+    }
 }

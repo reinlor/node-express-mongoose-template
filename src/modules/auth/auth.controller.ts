@@ -3,6 +3,8 @@ import { authSchema } from "./auth.schema";
 import * as service from "./auth.service"
 import { env } from "@/config/env";
 import { AppError } from "@/shared/middleware/errorHandler";
+import { ApiSuccessResponse } from "@/shared/types/apiResponse";
+import { Payload } from "./auth.types";
 
 export const createAccount = async (req: Request, res: Response, next: NextFunction) => {
     try {
@@ -15,13 +17,15 @@ export const createAccount = async (req: Request, res: Response, next: NextFunct
 
         const newUser = await service.createUser({ email, password })
 
-        return res.status(201).json({
+        const payload: ApiSuccessResponse<Payload> = {
             success: true,
             data: {
+                id: newUser?.id,
                 email: newUser?.email,
                 createdAt: newUser?.createdAt,
             }
-        })
+        }
+        return res.status(201).json(payload);
     } catch (error) {
         next(error)
     }
@@ -37,7 +41,6 @@ export const loginAccount = async (req: Request, res: Response, next: NextFuncti
 
         const { email, password } = validation.data;
         const user = await service.loginUser({ email, password })
-        if (!user) return;
         const token = service.generateToken(user.id)
 
         res.cookie('token', token, {
@@ -48,10 +51,12 @@ export const loginAccount = async (req: Request, res: Response, next: NextFuncti
             maxAge: 7 * 24 * 60 * 60 * 1000
         });
 
-        return res.status(200).json({
+        const payload: ApiSuccessResponse<Payload> = {
             success: true,
             data: user
-        })
+        }
+
+        return res.status(200).json(payload)
     } catch (error) {
         next(error)
     }
@@ -65,10 +70,12 @@ export const getMe = async (req: Request, res: Response, next: NextFunction) => 
         const id = req.user.id;
         const user = await service.findMyself(id)
 
-        return res.status(200).json({
+        const payload: ApiSuccessResponse<Payload> = {
             success: true,
             data: user
-        })
+        }
+
+        return res.status(200).json(payload)
     } catch (error) {
         next(error)
     }
