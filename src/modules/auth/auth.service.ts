@@ -3,7 +3,7 @@ import { User, PasswordCompare } from "./auth.types";
 import { Auth } from "./auth.model";
 import { env } from "@/config/env";
 import { Types } from "mongoose";
-import jwt, { JwtPayload } from "jsonwebtoken"
+import jwt from "jsonwebtoken"
 import { AppError } from "@/shared/middleware/errorHandler";
 
 // hash password
@@ -25,10 +25,30 @@ export const generateToken = (id: Types.ObjectId | string): string => {
 
 // verify token
 export const verifyToken = (token: string): string => {
-    const validUser = jwt.verify(token, env.JWT_SECRET) as JwtPayload
-    if (!validUser) throw new Error("Invalid Token")
+    try {
+        const validUser = jwt.verify(token, env.JWT_SECRET);
+        if (
+            typeof validUser !== "object" ||
+            validUser === null ||
+            typeof validUser.id !== "string" ||
+            !validUser.id
+        ) {
+            throw new AppError("Invalid Token", 403);
+        }
 
-    return validUser.id;
+        return validUser.id;
+    } catch (error) {
+        if (error instanceof AppError) throw error;
+        if (error instanceof Error) {
+            if (error.name === "TokenExpiredError") {
+                throw new AppError("Token expired", 403);
+            }
+            if (error.name === "JsonWebTokenError" || error.name === "NotBeforeError") {
+                throw new AppError("Invalid Token", 403);
+            }
+        }
+        throw error;
+    }
 }
 
 // verify password

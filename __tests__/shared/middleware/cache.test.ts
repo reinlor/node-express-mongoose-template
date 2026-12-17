@@ -51,6 +51,24 @@ describe('cache middleware', () => {
         expect(mockRedisClient.get).toHaveBeenCalledWith('cache:items:/items');
     });
 
+    it('falls back to the handler when cached JSON is corrupt', async () => {
+        mockRedisClient.get.mockResolvedValue('{corrupt');
+        const app = express();
+        app.get('/items', cacheResponse({ prefix: 'items', ttlSeconds: 60 }), (_req, res) => {
+            res.json({ success: true, data: ['fresh'] });
+        });
+
+        const response = await request(app).get('/items');
+
+        expect(response.status).toBe(200);
+        expect(response.body).toEqual({ success: true, data: ['fresh'] });
+        expect(response.headers['x-cache']).toBeUndefined();
+        expect(mockLogger.warn).toHaveBeenCalledWith(
+            expect.objectContaining({ cacheKey: 'cache:items:/items' }),
+            'Redis cache read failed',
+        );
+    });
+
     it('caches successful GET responses and marks them as misses', async () => {
         const app = express();
         app.get('/items', cacheResponse({ prefix: 'items', ttlSeconds: 60 }), (_req, res) => {

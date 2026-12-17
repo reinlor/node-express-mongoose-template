@@ -17,13 +17,17 @@ const authentication = (req: Request, res: Response, next: NextFunction) => {
         (err: VerifyErrors | null, user: string | JwtPayload | undefined) => {
             if (err) {
                 if (err.name === "TokenExpiredError") {
-                    throw new AppError("Token expired", 403)
+                    return next(new AppError("Token expired", 403));
                 }
-                throw new AppError("Invalid Token", 403)
+                return next(new AppError("Invalid Token", 403));
+            }
+
+            if (typeof user !== "object" || user === null || typeof user.id !== "string") {
+                return next(new AppError("Invalid Token", 403));
             }
 
             req.user = user as UserPayload;
-            next();
+            return next();
         }
     );
 };

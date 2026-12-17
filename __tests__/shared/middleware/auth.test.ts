@@ -40,6 +40,23 @@ describe('authentication middleware', () => {
         });
     });
 
+    it('forwards expired-token errors through Express', async () => {
+        const token = jwt.sign(
+            { id: 'user-id' },
+            process.env.JWT_SECRET!,
+            { expiresIn: -1 },
+        );
+        const response = await request(app)
+            .get('/protected')
+            .set('Cookie', `token=${token}`);
+
+        expect(response.status).toBe(403);
+        expect(response.body.error).toMatchObject({
+            code: 'FORBIDDEN',
+            message: 'Token expired',
+        });
+    });
+
     it('attaches the verified user payload to the request', async () => {
         const token = jwt.sign(
             { id: 'user-id' },

@@ -57,15 +57,29 @@ describe('auth routes', () => {
     });
 
     it('creates an account and returns the success envelope', async () => {
+        mockCreateUser.mockResolvedValue({
+            id: 'user-id',
+            email: 'person@example.com',
+            createdAt: new Date('2025-01-02T03:04:05.000Z'),
+            password: 'hashed-password',
+            __v: 0,
+        });
+
         const response = await request(app)
             .post('/auth/create')
             .send({ email: 'person@example.com', password: 'Password123' });
 
         expect(response.status).toBe(201);
-        expect(response.body).toMatchObject({
+        expect(response.body).toEqual({
             success: true,
-            data: { id: 'user-id', email: 'person@example.com' },
+            data: {
+                id: 'user-id',
+                email: 'person@example.com',
+                createdAt: '2025-01-02T03:04:05.000Z',
+            },
         });
+        expect(response.body.data).not.toHaveProperty('password');
+        expect(response.body.data).not.toHaveProperty('__v');
         expect(mockCreateUser).toHaveBeenCalledWith({
             email: 'person@example.com',
             password: 'Password123',

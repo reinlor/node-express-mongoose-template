@@ -2,7 +2,7 @@ import { env } from "./config/env"
 import app from "./app.js"
 import { connectDB, disconnectDB } from './config/db';
 import { connectRedis, disconnectRedis } from "./config/redis"
-import { ApplicationLifecycle, logger } from "./shared/utils/index.js"
+import { ApplicationLifecycle, logger, sanitizedError } from "./shared/utils/index.js"
 
 
 const serverLogger = logger.child({ module: "Server" });
@@ -19,7 +19,12 @@ const lifecycle = new ApplicationLifecycle({
     },
     onStartup: async () => {
         connectDB();
-        connectRedis();
+        void connectRedis().catch((error: unknown) => {
+            serverLogger.warn(
+                { err: sanitizedError(error) },
+                "Redis unavailable at startup; rate limiting and caching will fail open"
+            );
+        });
     },
     onShutdown: async () => {
         disconnectDB();

@@ -21,8 +21,9 @@ export const cacheResponse = ({
         try {
             const cached = await redisClient.get(cacheKey);
             if (cached !== null) {
+                const cachedResponse = JSON.parse(cached);
                 res.setHeader("X-Cache", "HIT");
-                res.status(200).json(JSON.parse(cached));
+                res.status(200).json(cachedResponse);
                 return;
             }
         } catch (error) {

@@ -1,4 +1,5 @@
 import { jest } from '@jest/globals';
+import jwt from 'jsonwebtoken';
 
 type AsyncFunction<TResult = unknown> = (...args: any[]) => Promise<TResult>;
 
@@ -49,6 +50,8 @@ describe('auth service', () => {
             _id: 'user-id',
             email: 'person@example.com',
             createdAt,
+            password: 'hashed-password',
+            __v: 0,
         });
 
         await expect(service.createUser({
@@ -178,6 +181,26 @@ describe('auth service', () => {
         const token = service.generateToken('user-id');
 
         expect(service.verifyToken(token)).toBe('user-id');
-        expect(() => service.verifyToken('invalid-token')).toThrow();
+        expect(() => service.verifyToken('invalid-token')).toThrow(
+            expect.objectContaining({
+                message: 'Invalid Token',
+                statusCode: 403,
+            }),
+        );
+    });
+
+    it('returns a consistent AppError for expired tokens', () => {
+        const expiredToken = jwt.sign(
+            { id: 'user-id' },
+            process.env.JWT_SECRET!,
+            { expiresIn: -1 },
+        );
+
+        expect(() => service.verifyToken(expiredToken)).toThrow(
+            expect.objectContaining({
+                message: 'Token expired',
+                statusCode: 403,
+            }),
+        );
     });
 });
