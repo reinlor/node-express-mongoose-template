@@ -6,7 +6,8 @@
   "scripts": {
     "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
     "dev": "tsx watch src/server.ts | pino-pretty",
-    "build": "tsup src/server.ts --format esm --platform node --target esnext --clean"
+    "build": "tsup src/server.ts --format esm --platform node --target esnext --clean",
+    "start": "node dist/server.js"
   },
   "keywords": [],
   "author": "Rehneil Lor",

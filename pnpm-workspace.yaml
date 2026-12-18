@@ -1,5 +1,5 @@
 allowBuilds:
   '@parcel/watcher': false
-  '@swc/core': false
+  '@swc/core': true
   argon2: true
-  esbuild: false
+  esbuild: true
