@@ -1,0 +1,68 @@
+services:
+  api:
+    build: .
+    container_name: node-express-api
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: development # You may change it to production 😭
+      MONGODB_URI: mongodb://${MONGO_INITDB_ROOT_USERNAME}:${MONGO_INITDB_ROOT_PASSWORD}@mongodb:27017/node-template?authSource=admin
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      - mongodb
+      - redis
+    networks:
+      - mongo-network
+
+  mongodb:
+    image: mongo:8.3.18-noble
+    container_name: mongodb
+    restart: unless-stopped
+    ports:
+      - "27018:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD}
+    volumes:
+      - mongo-data:/data/db
+    networks:
+      - mongo-network
+
+  mongonaut:
+    image: ghcr.io/withzu/mongonaut:latest
+    container_name: mongonaut
+    restart: unless-stopped
+    ports:
+      - "8082:8081"
+    environment:
+      MONGO_CONNECTION_URL: mongodb://${MONGO_INITDB_ROOT_USERNAME}:${MONGO_INITDB_ROOT_PASSWORD}@mongodb:27017/?authSource=admin
+      MONGONAUT_AUTH_SECRET: ${MONGONAUT_AUTH_SECRET}
+    volumes:
+      - mongonaut-data:/app/data
+    depends_on:
+      - mongodb
+    networks:
+      - mongo-network
+
+  redis:
+    image: redis:latest
+    container_name: redis
+    restart: unless-stopped
+    ports:
+      - "6002:6379"
+    volumes:
+      - redis-data:/data
+    networks:
+      - mongo-network
+
+volumes:
+  mongo-data:
+  mongonaut-data:
+  redis-data:
+
+networks:
+  mongo-network:
+    name: mongo-network
