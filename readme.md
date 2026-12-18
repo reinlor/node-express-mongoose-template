@@ -120,9 +120,9 @@ CLIENT_URL=http://localhost:3000
 JWT_SECRET=replace-with-at-least-32-random-characters
 LOG_LEVEL=debug
 
-MONGO_INITDB_ROOT_USERNAME=admin
-MONGO_INITDB_ROOT_PASSWORD=replace-with-a-strong-password
-MONGONAUT_AUTH_SECRET=replace-with-a-strong-secret
+MONGO_INITDB_ROOT_USERNAME=replace-user
+MONGO_INITDB_ROOT_PASSWORD=replace-with-a-strong-random-password
+MONGONAUT_AUTH_SECRET=replace-with-a-random-secret
 ```
 
 Compose supplies `MONGODB_URI` and `REDIS_URL` to the API automatically. Start the stack:
